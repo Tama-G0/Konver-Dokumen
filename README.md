@@ -6,7 +6,7 @@ Aplikasi Windows untuk **konversi, kompres, dan mengolah dokumen** sehari-hari d
 
 ## Unduh & pasang
 
-1. Unduh **DokuKonverter-Setup-1.0.0.exe** dari halaman [Releases](../../releases).
+1. Unduh **DokuKonverter-Setup-1.0.0.exe** dari halaman [Releases](../../releases). Installer dibuat otomatis oleh GitHub Actions setiap ada tag versi baru (misalnya `v1.0.1`).
 2. Jalankan installer (tidak perlu hak admin). Jika muncul *"Windows protected your PC"*, klik **More info → Run anyway**.
 3. Buka **DokuKonverter** dari Desktop atau Start Menu. Aplikasi terbuka di jendelanya sendiri dan berhenti saat jendela ditutup.
 
