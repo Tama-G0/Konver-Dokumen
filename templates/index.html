@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DokuKonverter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M10 8h8l5 5v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f5fb; --card:#ffffff; --ink:#151a2d; --muted:#6a7189; --line:#e6e8f2;
+    --brand:#4f46e5; --brand2:#7c3aed; --ok:#16a34a; --err:#dc2626;
+    --shadow:0 1px 2px rgba(20,24,50,.05), 0 8px 24px rgba(20,24,50,.06);
+    --c-konversi:#2563eb; --c-atur:#7c3aed; --c-foto:#db2777; --c-kompres:#ea580c; --c-kantor:#0d9488;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;background:linear-gradient(90deg,#1e1b4b 268px,var(--bg) 268px);color:var(--ink);
+       display:grid;grid-template-columns:268px 1fr;min-height:100vh}
+  button{font-family:inherit}
+  svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* ---------- sidebar ---------- */
+  aside{background:linear-gradient(180deg,#191c3a 0%,#1e1b4b 100%);color:#c9cbe6;padding:22px 14px;
+        position:sticky;top:0;height:100vh;overflow-y:auto}
+  aside::-webkit-scrollbar{width:6px} aside::-webkit-scrollbar-thumb{background:#ffffff22;border-radius:3px}
+  .logo{display:flex;align-items:center;gap:11px;padding:4px 10px 18px;cursor:pointer}
+  .logo .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;
+              background:linear-gradient(135deg,#6366f1,#a855f7);box-shadow:0 6px 18px #6366f155}
+  .logo b{color:#fff;font-size:17px;letter-spacing:.2px;display:block}
+  .logo small{font-size:11.5px;color:#9a9cc4}
+  .navhome{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;
+           padding:9px 12px;border-radius:9px;font-size:14px;cursor:pointer;text-align:left}
+  .navhome:hover{background:#ffffff10;color:#fff}
+  .navhome.active{background:#ffffff18;color:#fff;font-weight:600}
+  aside h3{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#8587b5;margin:16px 12px 6px;
+           display:flex;align-items:center;gap:8px}
+  aside h3 i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  aside nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;
+                   padding:7px 12px;border-radius:9px;font-size:13.5px;cursor:pointer;text-align:left;transition:.12s}
+  aside nav button svg.i{width:17px;height:17px;opacity:.75}
+  aside nav button:hover{background:#ffffff10;color:#fff}
+  aside nav button.active{background:#ffffff1c;color:#fff;font-weight:600}
+  aside nav button.active svg.i{opacity:1;color:var(--cat)}
+  .privacy{margin:20px 6px 4px;padding:12px;border-radius:12px;background:#ffffff0d;font-size:12px;line-height:1.45;
+           display:flex;gap:9px;color:#b4b6dc}
+  .privacy svg.i{width:18px;height:18px;color:#4ade80}
+
+  /* ---------- main ---------- */
+  main{padding:28px 36px 48px;min-width:0}
+  .view{max-width:1040px;margin:0 auto;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .hero{position:relative;overflow:hidden;border-radius:20px;padding:34px 36px;color:#fff;
+        background:radial-gradient(circle at 85% 20%,#a855f7 0,transparent 45%),
+                   radial-gradient(circle at 10% 110%,#06b6d4 0,transparent 40%),
+                   linear-gradient(120deg,#4338ca,#6d28d9);box-shadow:0 14px 40px #4f46e533}
+  .hero h1{margin:0 0 6px;font-size:30px;letter-spacing:-.4px}
+  .hero p{margin:0;opacity:.88;font-size:15px;max-width:560px}
+  .hero .deco{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;gap:12px;opacity:.95}
+  .hero .deco span{width:62px;height:78px;border-radius:12px;background:#ffffff26;backdrop-filter:blur(4px);
+                   border:1px solid #ffffff40;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+  .hero .deco span:nth-child(2){transform:translateY(-12px)}
+  .search{margin-top:22px;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);
+          border-radius:12px;padding:0 14px;max-width:420px;box-shadow:0 6px 20px #1e1b4b33}
+  .search input{border:0;outline:0;font-size:14.5px;padding:13px 0;width:100%;font-family:inherit;background:none}
+  .search svg.i{color:var(--muted)}
+
+  .cat{margin-top:30px}
+  .cat h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:9px}
+  .cat h2 i{width:9px;height:9px;border-radius:50%}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;
+         text-align:left;display:flex;flex-direction:column;gap:10px;transition:.16s;box-shadow:0 1px 2px #14183208}
+  .tcard:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--cat) 35%,white)}
+  .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--cat);
+      background:color-mix(in srgb,var(--cat) 12%,white)}
+  .tcard b{font-size:14.5px}
+  .tcard p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .empty{color:var(--muted);padding:30px 0;text-align:center;display:none}
+
+  /* ---------- tool view ---------- */
+  .back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font-size:13.5px;
+        cursor:pointer;padding:4px 0;margin-bottom:12px}
+  .back:hover{color:var(--ink)}
+  .panel{background:var(--card);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+  .phead{display:flex;gap:16px;align-items:center;padding:24px 28px;
+         background:linear-gradient(120deg,color-mix(in srgb,var(--cat) 10%,white),white 70%);border-bottom:1px solid var(--line)}
+  .phead .ic{width:54px;height:54px;border-radius:15px;background:var(--cat);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--cat) 35%,transparent)}
+  .phead .ic svg.i{width:26px;height:26px}
+  .phead h2{margin:0;font-size:21px;letter-spacing:-.2px}
+  .phead p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .pbody{padding:24px 28px 28px}
+  .drop{border:2px dashed color-mix(in srgb,var(--cat) 30%,#dfe2ee);border-radius:16px;padding:34px 20px;text-align:center;
+        cursor:pointer;transition:.15s;background:color-mix(in srgb,var(--cat) 3%,white)}
+  .drop:hover,.drop.over{border-color:var(--cat);background:color-mix(in srgb,var(--cat) 8%,white)}
+  .drop .up{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
+            background:color-mix(in srgb,var(--cat) 14%,white);color:var(--cat)}
+  .drop .up svg.i{width:26px;height:26px}
+  .drop .t1{font-size:15px;font-weight:600}
+  .drop .t1 span{color:var(--cat)}
+  .drop .t2{font-size:12.5px;color:var(--muted);margin-top:5px}
+  .note{margin-top:12px;font-size:12.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 12px;display:flex;gap:8px;align-items:center}
+  .note svg.i{width:16px;height:16px}
+
+  ul.files{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:8px}
+  ul.files li{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fafbff;font-size:13.5px}
+  .thumb{width:40px;height:40px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;
+         background-size:cover;background-position:center}
+  .fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .fsz{color:var(--muted);font-size:12.5px}
+  .mini{border:0;background:none;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+  .mini:hover{background:#eef0f7;color:var(--ink)}
+  .mini svg.i{width:16px;height:16px}
+
+  .opts{margin:22px 0 0;display:flex;flex-direction:column;gap:14px}
+  .opts .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .opts .lbl{width:140px;font-size:13.5px;color:var(--muted);font-weight:500}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;background:#f1f2f8;padding:4px;border-radius:12px}
+  .seg label{padding:7px 13px;border-radius:9px;cursor:pointer;font-size:13.5px;color:#454b63;transition:.12s;display:flex;align-items:center;gap:7px}
+  .seg label:hover{color:var(--ink)}
+  .seg input{display:none}
+  .seg label:has(input:checked){background:#fff;color:var(--cat);font-weight:600;box-shadow:0 1px 3px #14183218}
+  .sw{width:14px;height:14px;border-radius:50%;border:1px solid #0002}
+  input.field{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;min-width:260px;font-family:inherit;outline:0;transition:.12s}
+  input.field:focus{border-color:var(--cat);box-shadow:0 0 0 3px color-mix(in srgb,var(--cat) 18%,transparent)}
+  input[type=color].field{min-width:0;width:52px;height:38px;padding:3px;cursor:pointer}
+  input[type=number].field{min-width:0;width:120px}
+
+  .actions{margin-top:26px;display:flex;align-items:center;gap:14px}
+  .go{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:600;cursor:pointer;
+      color:#fff;background:linear-gradient(135deg,var(--cat),color-mix(in srgb,var(--cat) 60%,#1e1b4b));
+      box-shadow:0 8px 20px color-mix(in srgb,var(--cat) 35%,transparent);transition:.15s}
+  .go:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+  .go:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .spin{width:18px;height:18px;border:2.5px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:none}
+  .busy .spin{display:block} .busy .goic{display:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .hintc{font-size:12.5px;color:var(--muted)}
+
+  .progress{height:5px;border-radius:5px;background:#eceef6;overflow:hidden;margin-top:18px;display:none}
+  .progress div{height:100%;width:35%;border-radius:5px;background:var(--cat);animation:pr 1.2s ease-in-out infinite}
+  @keyframes pr{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+
+  .msg{margin-top:18px;padding:12px 14px;border-radius:12px;font-size:13.5px;display:none;align-items:center;gap:10px}
+  .msg.err{display:flex;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+  .result{margin-top:20px;border-radius:16px;border:1px solid #bbf7d0;background:linear-gradient(120deg,#f0fdf4,#fff);padding:18px 20px;display:none;animation:fade .3s}
+  .result .top{display:flex;align-items:center;gap:14px}
+  .result .okic{width:42px;height:42px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;flex:none}
+  .result h4{margin:0;font-size:15px}
+  .result .fn{font-size:13px;color:var(--muted);margin-top:2px;word-break:break-all}
+  .dl{margin-left:auto;display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:600;font-size:13.5px;
+      color:var(--ok);border:1px solid #86efac;background:#fff;padding:9px 14px;border-radius:10px;white-space:nowrap}
+  .dl:hover{background:#f0fdf4}
+  .bars{margin-top:16px;display:grid;gap:8px;font-size:12.5px}
+  .bar{display:grid;grid-template-columns:70px 1fr 80px;align-items:center;gap:10px;color:var(--muted)}
+  .bar .tr{height:9px;background:#e9ecf3;border-radius:9px;overflow:hidden}
+  .bar .tr div{height:100%;border-radius:9px;transition:width .8s ease}
+  .bar b{color:var(--ink);text-align:right}
+  .save{display:inline-block;margin-top:10px;font-weight:700;color:var(--ok);font-size:14px}
+  .preview{margin-top:16px;display:none;gap:14px;flex-wrap:wrap}
+  .preview figure{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+  .preview img{max-height:220px;max-width:300px;border-radius:12px;border:1px solid var(--line);display:block;margin-bottom:6px;
+               background:repeating-conic-gradient(#eceef4 0 25%,#fff 0 50%) 0 0/18px 18px}
+
+  .xfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+  .xbtn{display:inline-flex;align-items:center;gap:7px;border:1px dashed color-mix(in srgb,var(--cat) 45%,#ccd);background:color-mix(in srgb,var(--cat) 5%,white);
+        color:var(--cat);font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:10px;cursor:pointer}
+  .xbtn:hover{background:color-mix(in srgb,var(--cat) 10%,white)}
+  .xbtn svg.i{width:16px;height:16px}
+  .xname{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:8px;min-width:0}
+  .xname img{width:34px;height:34px;object-fit:contain;border-radius:6px;border:1px solid var(--line);background:#fff}
+  .xname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tlink{margin-top:12px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--cat);text-decoration:none;
+         padding:9px 14px;border-radius:10px;background:color-mix(in srgb,var(--cat) 9%,white)}
+  .tlink:hover{background:color-mix(in srgb,var(--cat) 15%,white)}
+  .tlink svg.i{width:16px;height:16px}
+  .placer-wrap{flex:1;min-width:0}
+  .opts .row:has(.placer-wrap){align-items:flex-start}
+  .placer{position:relative;width:min(100%,440px);border-radius:10px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 18px #14183214;
+          background:#fff;touch-action:none;user-select:none}
+  .placer > img.pg{display:block;width:100%;pointer-events:none}
+  .placer .sig{position:absolute;cursor:move;outline:2px dashed var(--cat);outline-offset:2px;border-radius:2px}
+  .placer .sig img{width:100%;display:block;pointer-events:none}
+  .placer .empty-ph{padding:40px 16px;text-align:center;color:var(--muted);font-size:13px}
+  .placer-ctl{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted);width:min(100%,440px)}
+  .placer-ctl input[type=range]{flex:1;accent-color:var(--cat)}
+  .pgload{position:absolute;inset:0;display:grid;place-items:center;background:#ffffffb0;font-size:13px;color:var(--muted)}
+
+  /* ---------- responsif ---------- */
+  .topbar{display:none}
+  .scrim{display:none}
+  main{padding:clamp(16px,3vw,28px) clamp(14px,3.2vw,36px) 48px}
+  .hero{padding:clamp(22px,3.5vw,34px) clamp(20px,3.5vw,36px)}
+  .hero h1{font-size:clamp(21px,2.6vw,30px)}
+  .hero p{font-size:clamp(13.5px,1.4vw,15px)}
+  input.field{min-width:0;width:min(100%,320px)}
+  .opts .row > .seg{max-width:100%}
+
+  @media (max-width:1180px){ .hero .deco{display:none} .hero p{max-width:none} }
+  @media (max-width:1100px){
+    body{grid-template-columns:1fr;background:var(--bg)}
+    .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;padding:10px 16px;
+            background:#1e1b4b;color:#fff;box-shadow:0 2px 12px #0003}
+    .topbar .burger{border:0;background:#ffffff18;color:#fff;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+    .topbar .burger:hover{background:#ffffff28}
+    .topbar b{font-size:16px}
+    .topbar .mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#6366f1,#a855f7)}
+    .topbar .mark svg.i{width:17px;height:17px}
+    aside{position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);height:100%;z-index:50;transform:translateX(-105%);
+          transition:transform .25s ease,box-shadow .25s}
+    body.menu-open aside{transform:none;box-shadow:8px 0 30px #0005}
+    .scrim{display:block;position:fixed;inset:0;background:#0f122a88;z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+    body.menu-open .scrim{opacity:1;pointer-events:auto}
+    body.menu-open{overflow:hidden}
+  }
+  @media (max-width:640px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .tcard{padding:13px;gap:8px;border-radius:14px}
+    .tcard p{font-size:12px}
+    .ic{width:38px;height:38px}
+    .cat h2{flex-wrap:wrap}
+    .cat h2 .hintc{flex-basis:100%;margin:2px 0 0 0 !important}
+    .search{max-width:none}
+    .phead{padding:18px;gap:12px;align-items:flex-start}
+    .phead .ic{width:44px;height:44px;border-radius:12px}
+    .phead .ic svg.i{width:22px;height:22px}
+    .phead h2{font-size:18px}
+    .phead p{font-size:12.8px}
+    .pbody{padding:18px}
+    .drop{padding:24px 14px}
+    .opts .lbl{width:100%}
+    .placer,.placer-ctl{width:100%}
+    .seg label{padding:7px 11px;font-size:13px}
+    input.field{width:100%}
+    .actions{flex-direction:column;align-items:stretch;gap:8px}
+    .go{justify-content:center;width:100%}
+    .actions .hintc{text-align:center}
+    .result{padding:16px}
+    .result .top{flex-wrap:wrap}
+    .result .top > div:nth-child(2){flex:1;min-width:0}
+    .dl{margin-left:0;width:100%;justify-content:center}
+    .bar{grid-template-columns:58px 1fr 70px}
+    .preview{display:grid !important;grid-template-columns:1fr 1fr;gap:10px}
+    .preview img{max-width:100%;max-height:none;width:100%}
+    .panel,.hero{border-radius:16px}
+  }
+  @media (max-width:360px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="topbar"><button class="burger" id="burger" aria-label="Buka menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="m9 14 2 2 4-4"/></svg></div><b>DokuKonverter</b></div>
+<div class="scrim" id="scrim"></div>
+<aside>
+  <div class="logo" id="logo">
+    <div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="m9 14 2 2 4-4"/></svg></div>
+    <div><b>DokuKonverter</b><small>Alat dokumen serba bisa</small></div>
+  </div>
+  <button class="navhome" id="navhome"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Semua alat</button>
+  <nav id="nav"></nav>
+  <div class="privacy"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    <div>File diproses di komputer Anda sendiri dan tidak diunggah ke internet.</div></div>
+</aside>
+<main id="main"></main>
+<script>
+const R=(name,label,choices,def)=>({type:"radio",name,label,choices,def});
+const LEVEL = R("level","Tingkat kompresi:",[["rendah","Rendah (kualitas terbaik)"],["sedang","Sedang (disarankan)"],["tinggi","Tinggi (ukuran terkecil)"]],"sedang");
+const HAL = (label,ph)=>({type:"text",name:"halaman",label,placeholder:ph});
+const IMG="image/*";
+const TOOLS = [
+  { group:"Konversi" },
+  { id:"pdf-word", name:"PDF ke Word", desc:"Ubah PDF menjadi dokumen Word (.docx) yang bisa diedit. Tata letak, tabel, dan gambar dipertahankan sebisa mungkin.", accept:".pdf" },
+  { id:"office-pdf", name:"Word / Excel / PPT ke PDF", desc:"Ubah dokumen Word, Excel, atau PowerPoint menjadi PDF. Membutuhkan Microsoft Office atau LibreOffice terpasang.", accept:".doc,.docx,.odt,.rtf,.xls,.xlsx,.ods,.ppt,.pptx,.odp" },
+  { id:"pdf-excel", name:"PDF ke Excel", desc:"Ambil tabel dari PDF ke Excel (.xlsx). Setiap tabel menjadi satu sheet. Cocok untuk laporan, daftar harga, atau rekap yang tabelnya bergaris jelas.", accept:".pdf" },
+  { id:"pdf-gambar", name:"PDF ke Gambar", desc:"Ubah setiap halaman PDF menjadi gambar. Hasilnya berupa file ZIP.", accept:".pdf",
+    opts:[R("format","Format:",[["png","PNG"],["jpg","JPG"]],"jpg")] },
+  { id:"gambar-pdf", name:"Gambar ke PDF", desc:"Satukan beberapa gambar (JPG, PNG, dll.) menjadi satu PDF, satu gambar per halaman, sesuai urutan di daftar.", accept:IMG, multi:true },
+  { id:"pdf-ppt", name:"PDF ke PowerPoint", desc:"Ubah setiap halaman PDF menjadi slide PowerPoint (.pptx), siap dipresentasikan. Teks halaman disimpan di catatan slide.", accept:".pdf" },
+  { id:"pdf-teks", name:"PDF ke Teks", desc:"Ambil seluruh teks dari PDF ke file .txt.", accept:".pdf" },
+  { group:"Atur PDF" },
+  { id:"gabung-pdf", name:"Gabung PDF", desc:"Gabungkan beberapa PDF (dan gambar) menjadi satu file sesuai urutan di daftar.", accept:".pdf,"+IMG, multi:true, min:2 },
+  { id:"pisah-pdf", name:"Pisah PDF", desc:"Pisahkan setiap halaman PDF menjadi file PDF sendiri. Hasilnya berupa file ZIP.", accept:".pdf" },
+  { id:"pilih-halaman", name:"Ambil / Hapus Halaman", desc:"Ambil halaman tertentu saja menjadi PDF baru, atau hapus halaman yang tidak diperlukan.", accept:".pdf",
+    opts:[R("mode","Mode:",[["ambil","Ambil halaman ini saja"],["hapus","Hapus halaman ini"]],"ambil"), HAL("Halaman:","contoh: 1-3, 5, 8")] },
+  { id:"putar-pdf", name:"Putar Halaman", desc:"Putar halaman PDF yang miring atau terbalik (misalnya hasil scan).", accept:".pdf",
+    opts:[R("sudut","Putar:",[["90","90° searah jarum jam"],["180","180°"],["270","90° berlawanan"]],"90"), HAL("Halaman:","kosongkan = semua halaman")] },
+  { id:"nomor-halaman", name:"Beri Nomor Halaman", desc:"Tambahkan nomor halaman ke setiap halaman PDF.", accept:".pdf",
+    opts:[R("posisi","Posisi:",[["bawah-tengah","Bawah tengah"],["bawah-kanan","Bawah kanan"],["atas-kanan","Atas kanan"]],"bawah-tengah"),
+          R("gaya","Tulisan:",[["angka","1"],["halaman","Halaman 1"],["dari","Halaman 1 dari 10"]],"angka"),
+          {type:"number",name:"mulai",label:"Mulai dari nomor:",def:"1"}] },
+  { id:"watermark", name:"Watermark PDF", desc:"Tambahkan tulisan transparan miring di tengah setiap halaman, misalnya RAHASIA, DRAFT, atau nama instansi.", accept:".pdf",
+    opts:[{type:"text",name:"text",label:"Tulisan:",def:"RAHASIA"},
+          R("opacity","Ketebalan:",[["0.1","Tipis"],["0.2","Sedang"],["0.35","Tebal"]],"0.2"),
+          {type:"color",name:"color",label:"Warna:",def:"#c0392b"}] },
+  { id:"kunci-pdf", name:"Kunci PDF (Password)", desc:"Lindungi PDF dengan password. File hanya bisa dibuka oleh orang yang tahu password-nya.", accept:".pdf",
+    opts:[{type:"password",name:"password",label:"Password:"}] },
+  { id:"buka-pdf", name:"Buka Kunci PDF", desc:"Hapus password dari PDF yang password-nya Anda ketahui, agar tidak perlu diketik setiap dibuka.", accept:".pdf",
+    opts:[{type:"password",name:"password",label:"Password saat ini:"}] },
+  { group:"Kantor & Admin" },
+  { id:"tanda-tangan", name:"Tanda Tangan & Stempel", desc:"Tempelkan gambar tanda tangan atau stempel ke PDF. Geser posisinya langsung di pratinjau halaman. Latar putih dari foto tanda tangan bisa dihapus otomatis.", accept:".pdf",
+    opts:[{type:"file",name:"ttd",label:"Gambar TTD / stempel:",accept:"image/*",btn:"Pilih gambar"},
+          R("halaman_ttd","Tempel di:",[["terakhir","Halaman terakhir"],["pertama","Halaman pertama"],["semua","Semua halaman"],["pilih","Halaman tertentu"]],"terakhir"),
+          {type:"text",name:"halaman",label:"Nomor halaman:",placeholder:"contoh: 2, 5",showIf:["halaman_ttd","pilih"]},
+          R("hapus_putih","Hapus latar putih:",[["ya","Ya"],["tidak","Tidak (gambar sudah PNG transparan)"]],"ya"),
+          {type:"placer",name:"posisi",label:"Posisi:"}] },
+  { id:"surat-massal", name:"Surat Massal", desc:"Buat banyak surat, undangan, atau sertifikat sekaligus dari 1 template Word dan daftar nama di Excel. Tulis penanda seperti {{nama}} di Word sesuai judul kolom Excel.", accept:".docx",
+    link:{href:"/api/contoh-surat-massal",text:"Unduh contoh template Word + Excel"},
+    note:"Baris pertama Excel adalah judul kolom (misal: nama, jabatan, tanggal). Di Word tulis {{nama}}, {{jabatan}}, dan seterusnya.",
+    opts:[{type:"file",name:"data",label:"File Excel data:",accept:".xlsx,.csv",btn:"Pilih Excel"},
+          R("hasil","Hasil:",[["pdf-gabung","1 PDF berisi semua surat"],["pdf","PDF terpisah (ZIP)"],["word","Word terpisah (ZIP)"]],"pdf-gabung")] },
+  { id:"scan-dokumen", name:"Foto Dokumen jadi Scan", desc:"Ubah foto KTP, kwitansi, atau kertas dari HP menjadi seperti hasil scanner: dipotong dan diluruskan otomatis, latar dibuat putih bersih. Bisa banyak foto jadi 1 PDF.", accept:IMG, multi:true,
+    opts:[R("mode","Warna:",[["hitam-putih","Hitam putih (teks tajam)"],["abu","Abu-abu"],["warna","Berwarna"]],"hitam-putih"),
+          R("potong","Potong & luruskan:",[["ya","Otomatis"],["tidak","Tidak"]],"ya"),
+          R("hasil","Hasil:",[["pdf","PDF"],["gambar","Gambar JPG"]],"pdf")] },
+  { id:"ocr", name:"Scan ke Teks (OCR)", desc:"Baca teks dari PDF hasil scan atau foto dokumen, lalu jadikan Word yang bisa diedit, file teks, atau PDF yang teksnya bisa dicari dan disalin.", accept:".pdf,"+IMG,
+    note:"Hasil terbaik untuk teks cetak yang jelas. Tulisan tangan biasanya tidak terbaca dengan baik.",
+    opts:[R("hasil","Jadikan:",[["word","Word (.docx)"],["pdf","PDF bisa dicari"],["teks","Teks (.txt)"]],"word")] },
+  { id:"qr-code", name:"Pembuat QR Code", desc:"Buat QR code untuk link, teks, WiFi kantor, atau nomor WhatsApp. Bisa diberi warna dan logo di tengah.", accept:"", nofile:true,
+    opts:[R("jenis","Jenis:",[["teks","Link / teks"],["wifi","WiFi"],["wa","WhatsApp"]],"teks"),
+          {type:"text",name:"isi",label:"Link / teks:",placeholder:"https://… atau teks bebas",showIf:["jenis","teks"]},
+          {type:"text",name:"isi",label:"Nomor WhatsApp:",placeholder:"08123456789",showIf:["jenis","wa"]},
+          {type:"text",name:"ssid",label:"Nama WiFi:",placeholder:"Nama jaringan (SSID)",showIf:["jenis","wifi"]},
+          {type:"text",name:"sandi",label:"Password WiFi:",placeholder:"kosongkan jika tanpa password",showIf:["jenis","wifi"]},
+          {type:"color",name:"warna",label:"Warna:",def:"#1e1b4b"},
+          R("ukuran","Ukuran:",[["600","Kecil (600px)"],["1000","Sedang (1000px)"],["2000","Besar (2000px)"]],"1000"),
+          {type:"file",name:"logo",label:"Logo (opsional):",accept:"image/*",btn:"Pilih logo"}] },
+  { group:"Foto & Gambar" },
+  { id:"hapus-bg", name:"Hapus / Ganti Background", desc:"Hapus latar belakang foto secara otomatis, lalu biarkan transparan atau ganti dengan warna (merah/biru untuk pas foto). Bisa sekaligus dipotong ke ukuran pas foto 300 dpi siap cetak. Bisa banyak foto sekaligus.", accept:IMG, multi:true,
+    note:"Penggunaan pertama akan mengunduh model AI (sekitar 180 MB) sekali saja.",
+    opts:[R("latar","Background:",[["transparan","Transparan (PNG)"],["merah","Merah"],["biru","Biru"],["putih","Putih"],["lain","Warna lain"]],"merah"),
+          {type:"color",name:"warna",label:"Warna lain:",def:"#2e7d32",showIf:["latar","lain"]},
+          R("ukuran","Ukuran:",[["asli","Ukuran asli"],["2x3","Pas foto 2x3"],["3x4","Pas foto 3x4"],["4x6","Pas foto 4x6"]],"asli")] },
+  { id:"ubah-ukuran", name:"Ubah Ukuran Gambar", desc:"Perkecil atau perbesar gambar berdasarkan persen atau lebar dalam piksel. Bisa banyak gambar sekaligus.", accept:IMG, multi:true,
+    opts:[R("mode","Berdasarkan:",[["persen","Persen (%)"],["lebar","Lebar (piksel)"]],"persen"),
+          {type:"number",name:"nilai",label:"Nilai:",def:"50"}] },
+  { id:"ubah-format", name:"Ubah Format Gambar", desc:"Ubah format gambar, misalnya PNG ke JPG atau WEBP ke JPG. Bisa banyak gambar sekaligus.", accept:IMG, multi:true,
+    opts:[R("format","Jadikan:",[["jpg","JPG"],["png","PNG"],["webp","WEBP"]],"jpg")] },
+  { group:"Kompres (perkecil ukuran)" },
+  { id:"kompres-pdf", name:"Kompres PDF", desc:"Perkecil ukuran PDF dengan mengecilkan resolusi gambar dan merapikan isi file. Teks tetap bisa dipilih.", accept:".pdf", opts:[LEVEL] },
+  { id:"kompres-office", name:"Kompres Word / Excel / PPT", desc:"Perkecil ukuran .docx, .xlsx, atau .pptx dengan mengompres gambar di dalamnya.", accept:".docx,.xlsx,.pptx", opts:[LEVEL] },
+  { id:"kompres-gambar", name:"Kompres Gambar", desc:"Perkecil ukuran foto atau gambar (JPG, PNG, WEBP).", accept:IMG, opts:[LEVEL] },
+];
+const GROUP_META = {
+  "Konversi":{cat:"--c-konversi", sub:"Ubah dokumen dari satu format ke format lain"},
+  "Atur PDF":{cat:"--c-atur", sub:"Gabung, pisah, beri nomor, watermark, dan kunci PDF"},
+  "Kantor & Admin":{cat:"--c-kantor", sub:"Tanda tangan, surat massal, scan dokumen, OCR, dan QR code"},
+  "Foto & Gambar":{cat:"--c-foto", sub:"Hapus background, pas foto, ubah ukuran dan format"},
+  "Kompres (perkecil ukuran)":{cat:"--c-kompres", sub:"Perkecil ukuran file agar mudah dikirim lewat email atau WhatsApp"},
+};
+const P = {
+  file:'<path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>',
+  word:'<path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="m8.5 12 1.2 5 1.8-4 1.8 4 1.2-5"/>',
+  pdf:'<path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13h6M9 17h4"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  images:'<rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 16V5a2 2 0 0 1 2-2h11"/><path d="m21 17-4-4-7 8"/>',
+  text:'<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>',
+  layers:'<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+  pages:'<rect x="4" y="3" width="11" height="14" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="m8 10 2 2 3-3"/>',
+  rotate:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  drop:'<path d="M12 2.7s7 7.3 7 12.3a7 7 0 0 1-14 0c0-5 7-12.3 7-12.3z"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/>',
+  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M2 3h3M2 3v3M22 3h-3M22 3v3"/>',
+  resize:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  swap:'<path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/>',
+  compress:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  up:'<path d="m18 15-6-6-6 6"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  ocr:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 8h8M12 8v8"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+  ppt:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/><path d="M8 12V9M12 12V7M16 12v-2"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+};
+const ICON = {"pdf-word":"word","office-pdf":"pdf","pdf-excel":"table","pdf-gambar":"image","gambar-pdf":"images","pdf-teks":"text",
+  "gabung-pdf":"layers","pisah-pdf":"scissors","pilih-halaman":"pages","putar-pdf":"rotate","nomor-halaman":"hash","watermark":"drop",
+  "kunci-pdf":"lock","buka-pdf":"unlock","hapus-bg":"person","ubah-ukuran":"resize","ubah-format":"swap",
+  "tanda-tangan":"pen","surat-massal":"mail","scan-dokumen":"scan","ocr":"ocr","qr-code":"qr","pdf-ppt":"ppt",
+  "kompres-pdf":"compress","kompres-office":"compress","kompres-gambar":"compress"};
+const SWATCH = {merah:"#db1514",biru:"#1052a6",putih:"#ffffff"};
+const svg = (n,cls="i") => `<svg class="${cls}" viewBox="0 0 24 24">${P[n]||P.file}</svg>`;
+const el = (tag, attrs={}, html="") => { const e=document.createElement(tag); Object.assign(e,attrs); if(html) e.innerHTML=html; return e; };
+const fmt = b => b < 1024 ? b+" B" : b < 1048576 ? (b/1024).toFixed(1)+" KB" : (b/1048576).toFixed(2)+" MB";
+const $ = id => document.getElementById(id);
+
+// tetapkan kategori ke tiap alat
+let curGroup=null; const LIST=[];
+TOOLS.forEach(t=>{ if(t.group){curGroup=t.group;return;} t.group=curGroup; t.cat=GROUP_META[curGroup].cat; LIST.push(t); });
+
+let tool=null, files=[], lastUrl=null, extras={}, placerState=null;
+
+function buildNav(){
+  const nav=$("nav");
+  Object.keys(GROUP_META).forEach(g=>{
+    const h=el("h3"); h.innerHTML=`<i style="background:var(${GROUP_META[g].cat})"></i>`; h.append(g.replace(" (perkecil ukuran)","")); nav.appendChild(h);
+    LIST.filter(t=>t.group===g).forEach(t=>{
+      const b=el("button"); b.dataset.id=t.id; b.style.setProperty("--cat",`var(${t.cat})`);
+      b.innerHTML=svg(ICON[t.id]); b.append(t.name);
+      b.addEventListener("click",()=>openTool(t)); nav.appendChild(b);
+    });
+  });
+  $("navhome").addEventListener("click",home); $("logo").addEventListener("click",home);
+}
+function closeMenu(){ document.body.classList.remove("menu-open"); }
+function setActive(id){ closeMenu();
+  document.querySelectorAll("aside nav button").forEach(b=>b.classList.toggle("active",b.dataset.id===id));
+  $("navhome").classList.toggle("active",!id);
+}
+
+// ---------------- beranda ----------------
+function home(){
+  tool=null; setActive(null); history.replaceState(null,"","#");
+  const m=$("main"); m.innerHTML="";
+  const v=el("div",{className:"view"});
+  v.innerHTML=`<div class="hero"><h1>Semua alat dokumen dalam satu tempat</h1>
+    <p>Konversi PDF dan Word, kompres file, rapikan PDF, sampai hapus background foto. Cepat, gratis, dan aman di komputer Anda.</p>
+    <div class="search">${svg("search")}<input id="q" placeholder="Cari alat, misalnya: word, kompres, pas foto…"></div>
+    <div class="deco"><span>PDF</span><span>DOCX</span><span>JPG</span></div></div>`;
+  Object.keys(GROUP_META).forEach(g=>{
+    const sec=el("section",{className:"cat"}); sec.dataset.group=g;
+    sec.innerHTML=`<h2><i style="background:var(${GROUP_META[g].cat})"></i>${g}<span class="hintc" style="font-weight:400;margin-left:6px">${GROUP_META[g].sub}</span></h2>`;
+    const grid=el("div",{className:"grid"});
+    LIST.filter(t=>t.group===g).forEach(t=>{
+      const c=el("button",{className:"tcard"}); c.style.setProperty("--cat",`var(${t.cat})`);
+      c.dataset.search=(t.name+" "+t.desc).toLowerCase();
+      c.innerHTML=`<div class="ic">${svg(ICON[t.id])}</div>`;
+      c.append(el("b",{textContent:t.name}), el("p",{textContent:t.desc}));
+      c.addEventListener("click",()=>openTool(t)); grid.appendChild(c);
+    });
+    sec.appendChild(grid); v.appendChild(sec);
+  });
+  v.appendChild(el("div",{className:"empty",id:"empty",textContent:"Alat tidak ditemukan. Coba kata lain."}));
+  m.appendChild(v);
+  $("q").addEventListener("input",e=>{
+    const q=e.target.value.toLowerCase().trim(); let any=false;
+    document.querySelectorAll(".cat").forEach(sec=>{
+      let n=0; sec.querySelectorAll(".tcard").forEach(c=>{ const s=!q||c.dataset.search.includes(q); c.style.display=s?"":"none"; if(s)n++; });
+      sec.style.display=n?"":"none"; if(n) any=true;
+    });
+    $("empty").style.display=any?"none":"block";
+  });
+  window.scrollTo(0,0);
+}
+
+// ---------------- halaman alat ----------------
+function openTool(t){
+  tool=t; files=[]; setActive(t.id); history.replaceState(null,"","#"+t.id);
+  const m=$("main"); m.innerHTML="";
+  const v=el("div",{className:"view"}); v.style.setProperty("--cat",`var(${t.cat})`);
+  const back=el("button",{className:"back"},svg("back")+"Semua alat"); back.addEventListener("click",home); v.appendChild(back);
+  const panel=el("div",{className:"panel"});
+  const head=el("div",{className:"phead"}); head.innerHTML=`<div class="ic">${svg(ICON[t.id])}</div>`;
+  const ht=el("div"); ht.append(el("h2",{textContent:t.name}), el("p",{textContent:t.desc})); head.appendChild(ht);
+  const body=el("div",{className:"pbody"});
+  const fmtTxt = t.accept.split(",").map(x=>x==="image/*"?"JPG, PNG, WEBP":x.replace(".","").toUpperCase()).join(", ");
+  body.innerHTML=(t.nofile?"":`<div class="drop" id="drop"><div class="up">${svg("upload")}</div>
+      <div class="t1"><span>Pilih file</span> atau seret ke sini</div>
+      <div class="t2">${t.multi?"Bisa beberapa file sekaligus · ":""}${fmtTxt}</div></div>
+    <input type="file" id="picker" hidden>`)+`
+    ${t.link?`<a class="tlink" href="${t.link.href}">${svg("dl")}<span></span></a>`:""}
+    ${t.note?`<div class="note">${svg("alert")}<span></span></div>`:""}
+    <ul class="files" id="files"></ul><div class="opts" id="opts"></div>
+    <div class="actions"><button class="go" id="go" disabled><span class="spin"></span><span class="goic">${svg("bolt")}</span><span id="golbl">Proses sekarang</span></button>
+      <span class="hintc" id="gohint"></span></div>
+    <div class="progress" id="progress"><div></div></div>
+    <div class="msg" id="msg"></div>
+    <div class="result" id="result"></div>`;
+  panel.append(head,body); v.appendChild(panel); m.appendChild(v);
+  if(t.note) body.querySelector(".note span").textContent=t.note;
+  if(t.link) body.querySelector(".tlink span").textContent=t.link.text;
+  extras={}; placerState=null;
+  if(!t.nofile){ $("picker").accept=t.accept; $("picker").multiple=!!t.multi; }
+  buildOpts(t); if(!t.nofile) wireDrop(); render(); window.scrollTo(0,0);
+}
+function buildOpts(t){
+  const o=$("opts");
+  (t.opts||[]).forEach(f=>{
+    const row=el("div",{className:"row"}); if(f.showIf) row.dataset.showIf=f.showIf.join("=");
+    row.appendChild(el("span",{className:"lbl",textContent:f.label.replace(/:$/,"")}));
+    if(f.type==="radio"){
+      const seg=el("div",{className:"seg"});
+      f.choices.forEach(([v,txt])=>{
+        const lab=el("label"); const inp=el("input",{type:"radio",name:f.name,value:v,checked:v===f.def});
+        inp.addEventListener("change",updateVisibility); lab.appendChild(inp);
+        if(f.name==="latar" && SWATCH[v]) lab.appendChild(el("span",{className:"sw",style:`background:${SWATCH[v]}`}));
+        if(f.name==="latar" && v==="transparan") lab.appendChild(el("span",{className:"sw",style:"background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/7px 7px"}));
+        lab.append(txt); seg.appendChild(lab);
+      });
+      row.appendChild(seg);
+    } else if(f.type==="file"){
+      const wrap=el("div",{className:"xfile"});
+      const pick=el("input",{type:"file",accept:f.accept,hidden:true});
+      const btn=el("button",{className:"xbtn",type:"button"},svg("upload")); btn.append(f.btn||"Pilih file");
+      const nm=el("div",{className:"xname"});
+      btn.addEventListener("click",()=>pick.click());
+      pick.addEventListener("change",()=>{
+        const file=pick.files[0]; pick.value=""; if(!file) return;
+        extras[f.name]=file; nm.innerHTML="";
+        if(file.type.startsWith("image/")) nm.appendChild(el("img",{src:URL.createObjectURL(file)}));
+        nm.appendChild(el("span",{textContent:file.name}));
+        const x=el("button",{className:"mini",type:"button",title:"Hapus"},svg("x"));
+        x.addEventListener("click",()=>{ delete extras[f.name]; nm.innerHTML=""; render(); placerRefresh(); });
+        nm.appendChild(x); render(); placerRefresh();
+      });
+      wrap.append(btn,nm,pick); row.appendChild(wrap);
+    } else if(f.type==="placer"){
+      row.appendChild(buildPlacer());
+    } else {
+      const inp=el("input",{type:f.type,name:f.name,className:"field"});
+      if(f.def) inp.value=f.def; if(f.placeholder) inp.placeholder=f.placeholder; row.appendChild(inp);
+      if(f.name==="halaman") inp.addEventListener("change",()=>placerRefresh());
+    }
+    o.appendChild(row);
+  });
+  updateVisibility();
+}
+function updateVisibility(){
+  document.querySelectorAll("#opts .row[data-show-if]").forEach(r=>{
+    const [n,v]=r.dataset.showIf.split("="); const c=document.querySelector(`#opts input[name="${n}"]:checked`);
+    r.style.display = c && v.split("|").includes(c.value) ? "" : "none";
+  });
+  if(placerState) placerRefresh();
+}
+
+// ---------- penempatan tanda tangan ----------
+function buildPlacer(){
+  const wrap=el("div",{className:"placer-wrap"});
+  const box=el("div",{className:"placer"}); box.innerHTML='<div class="empty-ph">Pilih PDF dan gambar tanda tangan untuk melihat pratinjau. Lalu geser tanda tangan ke posisi yang diinginkan.</div>';
+  const ctl=el("div",{className:"placer-ctl"}); ctl.innerHTML='<span>Ukuran</span>';
+  const range=el("input",{type:"range",min:"5",max:"70",value:"25"}); ctl.appendChild(range);
+  const hx=el("input",{type:"hidden",name:"x",value:"0.62"}), hy=el("input",{type:"hidden",name:"y",value:"0.78"}), hw=el("input",{type:"hidden",name:"w",value:"0.25"});
+  wrap.append(box,ctl,hx,hy,hw);
+  placerState={box,range,hx,hy,hw,key:null,sigKey:null};
+  range.addEventListener("input",()=>{ hw.value=(range.value/100).toFixed(3); layoutSig(); });
+  return wrap;
+}
+function targetPage(){
+  const c=document.querySelector('#opts input[name="halaman_ttd"]:checked'); const v=c?c.value:"terakhir";
+  if(v==="terakhir") return -1;
+  if(v==="pilih"){ const t=(document.querySelector('#opts input[name="halaman"]')||{}).value||""; const m=t.match(/\d+/); return m?+m[0]:1; }
+  return 1;
+}
+async function placerRefresh(){
+  const st=placerState; if(!st) return;
+  const pdf=files[0];
+  if(!pdf){ st.box.innerHTML='<div class="empty-ph">Pilih PDF dan gambar tanda tangan untuk melihat pratinjau. Lalu geser tanda tangan ke posisi yang diinginkan.</div>'; st.key=null; return; }
+  let page=targetPage();
+  const key=pdf.name+pdf.size+"|"+page;
+  if(st.key!==key){
+    st.key=key;
+    st.box.appendChild(el("div",{className:"pgload",textContent:"Memuat pratinjau…"}));
+    const fd=new FormData(); fd.append("file",pdf);
+    if(page===-1){ fd.append("page","99999"); } else fd.append("page",page);
+    try{
+      const r=await fetch("/api/preview",{method:"POST",body:fd});
+      if(!r.ok) throw new Error((await r.json()).error);
+      const url=URL.createObjectURL(await r.blob());
+      if(st.key!==key) return;
+      st.box.innerHTML=""; st.box.appendChild(el("img",{className:"pg",src:url}));
+      st.sigEl=null; st.sigKey=null;
+    }catch(e){ st.box.innerHTML=""; st.box.appendChild(el("div",{className:"empty-ph",textContent:"Pratinjau gagal: "+e.message})); return; }
+  }
+  const sigFile=extras.ttd;
+  if(!st.box.querySelector("img.pg")) return;
+  if(sigFile && st.sigKey!==sigFile.name+sigFile.size+"|"+hapusPutih()){
+    st.sigKey=sigFile.name+sigFile.size+"|"+hapusPutih();
+    const src=await processedSig(sigFile, hapusPutih());
+    if(!st.sigEl){ st.sigEl=el("div",{className:"sig"}); st.sigEl.appendChild(el("img")); st.box.appendChild(st.sigEl); dragify(st.sigEl); }
+    st.sigEl.querySelector("img").src=src;
+    layoutSig();
+  } else if(!sigFile && st.sigEl){ st.sigEl.remove(); st.sigEl=null; st.sigKey=null; }
+}
+const hapusPutih=()=>{ const c=document.querySelector('#opts input[name="hapus_putih"]:checked'); return !c||c.value==="ya"; };
+function processedSig(file, removeWhite){
+  return new Promise(res=>{
+    const im=new Image(); im.onload=()=>{
+      const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
+      const x=c.getContext("2d"); x.drawImage(im,0,0);
+      if(removeWhite){
+        const d=x.getImageData(0,0,c.width,c.height), a=d.data;
+        let minX=c.width,minY=c.height,maxX=0,maxY=0;
+        for(let i=0;i<a.length;i+=4){ const l=(a[i]+a[i+1]+a[i+2])/3; const al=Math.max(0,Math.min(255,(235-l)*255/60)); a[i+3]=Math.min(a[i+3],al);
+          if(a[i+3]>20){ const p=i/4, px=p%c.width, py=(p/c.width)|0; if(px<minX)minX=px; if(px>maxX)maxX=px; if(py<minY)minY=py; if(py>maxY)maxY=py; } }
+        x.putImageData(d,0,0);
+        if(maxX>minX&&maxY>minY){ const c2=document.createElement("canvas"); c2.width=maxX-minX+1; c2.height=maxY-minY+1;
+          c2.getContext("2d").drawImage(c,minX,minY,c2.width,c2.height,0,0,c2.width,c2.height); return res(c2.toDataURL()); }
+      }
+      res(c.toDataURL());
+    };
+    im.src=URL.createObjectURL(file);
+  });
+}
+function layoutSig(){
+  const st=placerState; if(!st||!st.sigEl) return;
+  const w=+st.hw.value, x=Math.min(+st.hx.value,1-w);
+  st.hx.value=Math.max(0,x).toFixed(4);
+  st.sigEl.style.width=(w*100)+"%"; st.sigEl.style.left=(st.hx.value*100)+"%"; st.sigEl.style.top=(st.hy.value*100)+"%";
+}
+function dragify(node){
+  let sx,sy,ox,oy,dragging=false;
+  node.addEventListener("pointerdown",e=>{ dragging=true; node.setPointerCapture(e.pointerId); sx=e.clientX; sy=e.clientY; ox=+placerState.hx.value; oy=+placerState.hy.value; e.preventDefault(); });
+  node.addEventListener("pointermove",e=>{
+    if(!dragging) return; const b=placerState.box.getBoundingClientRect(); const nr=node.getBoundingClientRect();
+    let nx=ox+(e.clientX-sx)/b.width, ny=oy+(e.clientY-sy)/b.height;
+    nx=Math.max(0,Math.min(1-nr.width/b.width,nx)); ny=Math.max(0,Math.min(1-nr.height/b.height,ny));
+    placerState.hx.value=nx.toFixed(4); placerState.hy.value=ny.toFixed(4); layoutSig();
+  });
+  const end=()=>{dragging=false;}; node.addEventListener("pointerup",end); node.addEventListener("pointercancel",end);
+}
+function wireDrop(){
+  const d=$("drop");
+  d.addEventListener("click",()=>$("picker").click());
+  $("picker").addEventListener("change",e=>{ addFiles(e.target.files); e.target.value=""; });
+  ["dragover","dragenter"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add("over");}));
+  ["dragleave","drop"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove("over");}));
+  d.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+}
+const EXT_COLOR={pdf:"#e11d48",doc:"#2563eb",docx:"#2563eb",xls:"#16a34a",xlsx:"#16a34a",ppt:"#ea580c",pptx:"#ea580c"};
+function render(){
+  const ul=$("files"); ul.innerHTML=""; if(!ul) return;
+  files.forEach((f,i)=>{
+    const li=el("li"); const ext=(f.name.split(".").pop()||"").toLowerCase();
+    const th=el("div",{className:"thumb"});
+    if(f.type.startsWith("image/")){ f._url=f._url||URL.createObjectURL(f); th.style.backgroundImage=`url("${f._url}")`; }
+    else { th.style.background=EXT_COLOR[ext]||"#64748b"; th.textContent=ext.toUpperCase().slice(0,4); }
+    li.append(th, el("span",{className:"fname",textContent:(tool.multi&&files.length>1?(i+1)+". ":"")+f.name}), el("span",{className:"fsz",textContent:fmt(f.size)}));
+    if(tool.multi && i>0){ const up=el("button",{className:"mini",title:"Naikkan urutan"},svg("up")); up.addEventListener("click",()=>{[files[i-1],files[i]]=[files[i],files[i-1]];render();}); li.appendChild(up); }
+    const x=el("button",{className:"mini",title:"Hapus dari daftar"},svg("x")); x.addEventListener("click",()=>{files.splice(i,1);render();}); li.appendChild(x);
+    ul.appendChild(li);
+  });
+  const need=tool.nofile?0:(tool.min||1);
+  const missingExtra=(tool.opts||[]).find(f=>f.type==="file" && !f.label.includes("opsional") && !extras[f.name]);
+  $("go").disabled = files.length < need || !!missingExtra;
+  $("gohint").textContent = files.length < need ? (need>1?`Pilih minimal ${need} file`:"Pilih file terlebih dahulu")
+    : missingExtra ? missingExtra.label.replace(/:$/,"")+" belum dipilih" : tool.nofile ? "" : `${files.length} file siap diproses`;
+}
+function addFiles(list){
+  const arr=[...list]; if(!arr.length) return;
+  files = tool.multi ? files.concat(arr) : [arr[0]];
+  $("result").style.display="none"; $("msg").className="msg"; render(); placerRefresh();
+}
+
+async function run(){
+  const fd=new FormData(); files.forEach(f=>fd.append("files",f));
+  document.querySelectorAll("#opts .row").forEach(r=>{
+    if(r.style.display==="none") return;
+    r.querySelectorAll("input").forEach(i=>{ if(i.type==="file"||!i.name) return; if(i.type!=="radio"||i.checked) fd.append(i.name,i.value); });
+  });
+  Object.entries(extras).forEach(([k,f])=>fd.append(k,f));
+  const go=$("go"); go.disabled=true; go.classList.add("busy"); $("golbl").textContent="Sedang memproses…";
+  $("progress").style.display="block"; $("result").style.display="none"; $("msg").className="msg";
+  try{
+    const r=await fetch("/api/"+tool.id,{method:"POST",body:fd});
+    if(!r.ok){ const j=await r.json().catch(()=>({error:"Terjadi kesalahan."})); throw new Error(j.error); }
+    const blob=await r.blob();
+    const cd=r.headers.get("Content-Disposition")||"";
+    const m=cd.match(/filename\*=UTF-8''([^;]+)/)||cd.match(/filename="?([^";]+)"?/);
+    const name=m?decodeURIComponent(m[1]):"hasil";
+    if(lastUrl) URL.revokeObjectURL(lastUrl);
+    const url=lastUrl=URL.createObjectURL(blob);
+    el("a",{href:url,download:name}).click();
+    showResult(name,url,blob,+r.headers.get("X-Size-In"),+r.headers.get("X-Size-Out"));
+  }catch(e){
+    const mg=$("msg"); mg.className="msg err"; mg.innerHTML=svg("alert"); mg.append(e.message);
+  }finally{
+    go.classList.remove("busy"); $("golbl").textContent="Proses sekarang"; $("progress").style.display="none"; render();
+  }
+}
+function showResult(name,url,blob,sin,sout){
+  const res=$("result"); res.innerHTML=""; res.style.display="block";
+  const top=el("div",{className:"top"}); top.innerHTML=`<div class="okic">${svg("check")}</div>`;
+  const tx=el("div"); tx.append(el("h4",{textContent:"Selesai! File sudah diunduh otomatis."}), el("div",{className:"fn",textContent:name}));
+  const a=el("a",{className:"dl",href:url,download:name},svg("dl")+"Unduh lagi");
+  top.append(tx,a); res.appendChild(top);
+  if(tool.id.startsWith("kompres") && sin){
+    const pct=Math.max(0,Math.round((1-sout/sin)*100));
+    const bars=el("div",{className:"bars"});
+    [["Sebelum",sin,"#94a3b8"],["Sesudah",sout,"var(--ok)"]].forEach(([l,v,c])=>{
+      const b=el("div",{className:"bar"}); b.innerHTML=`<span>${l}</span><div class="tr"><div style="width:0;background:${c}"></div></div>`;
+      b.appendChild(el("b",{textContent:fmt(v)})); bars.appendChild(b);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ b.querySelector(".tr div").style.width=Math.max(2,v/sin*100)+"%"; }));
+    });
+    res.appendChild(bars);
+    res.appendChild(el("div",{className:"save",textContent: pct>0?`Ukuran berkurang ${pct}% 🎉`:"File sudah optimal, tidak bisa diperkecil lagi."}));
+  } else if(sin) {
+    res.appendChild(el("div",{className:"hintc",style:"margin-top:10px",textContent:`Ukuran: ${fmt(sin)} → ${fmt(sout)}`}));
+  }
+  if(blob.type.startsWith("image/")){
+    const pv=el("div",{className:"preview"}); pv.style.display="flex";
+    if(files[0] && files[0].type.startsWith("image/")){
+      const f1=el("figure"); f1.append(el("img",{src:files[0]._url||URL.createObjectURL(files[0])}),"Sebelum"); pv.appendChild(f1);
+    }
+    const f2=el("figure"); f2.append(el("img",{src:url}),files[0]?"Sesudah":"Hasil"); pv.appendChild(f2); res.appendChild(pv);
+  }
+}
+
+buildNav();
+$("burger").addEventListener("click",()=>document.body.classList.toggle("menu-open"));
+$("scrim").addEventListener("click",closeMenu);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
+document.addEventListener("click",e=>{ if(e.target.closest("#go")) run(); });
+// beri tahu aplikasi bahwa jendela masih terbuka
+const ping=()=>fetch("/api/ping").catch(()=>{}); ping(); setInterval(ping,5000);
+const start=LIST.find(t=>"#"+t.id===location.hash); start?openTool(start):home();
+</script>
+</body>
+</html>

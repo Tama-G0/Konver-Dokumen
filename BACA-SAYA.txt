@@ -1,0 +1,51 @@
+DokuKonverter - Aplikasi Konversi, Kompres & Alat Kantor
+=========================================================
+
+CARA MENJALANKAN (Windows)
+1. Ekstrak zip, lalu klik dua kali "Jalankan.bat".
+2. Pertama kali, aplikasi memasang komponen yang dibutuhkan (perlu internet, beberapa menit).
+3. Browser terbuka otomatis ke http://127.0.0.1:5050
+4. Untuk menutup aplikasi, tutup jendela hitam (Command Prompt).
+
+Jika Python belum ada: unduh di https://www.python.org/downloads/ dan saat instalasi
+CENTANG "Add python.exe to PATH".
+
+Memperbarui dari versi lama: ekstrak versi baru menimpa folder lama, lalu jalankan
+Jalankan.bat seperti biasa. Komponen baru akan dipasang otomatis.
+
+FITUR
+Konversi
+ - PDF ke Word, PDF ke Excel (tabel), PDF ke PowerPoint, PDF ke Gambar, PDF ke Teks
+ - Word / Excel / PowerPoint ke PDF  (butuh Microsoft Office atau LibreOffice)
+ - Gambar ke PDF
+Atur PDF
+ - Gabung PDF, Pisah PDF
+ - Ambil / Hapus halaman tertentu (contoh: 1-3, 5, 8)
+ - Putar halaman
+ - Beri nomor halaman
+ - Watermark (misal RAHASIA, DRAFT, nama instansi)
+ - Kunci PDF dengan password / Buka kunci PDF
+Kantor & Admin
+ - Tanda tangan & stempel di PDF (geser posisinya di pratinjau, latar putih dihapus otomatis)
+ - Surat massal: 1 template Word + data Excel -> banyak surat/sertifikat sekaligus
+   (tulis {{nama}}, {{jabatan}}, dst. di Word sesuai judul kolom Excel; contoh tersedia di aplikasi)
+ - Foto dokumen jadi scan (potong & luruskan otomatis, hitam-putih / abu / warna)
+ - Scan ke teks (OCR): PDF/foto scan -> Word, teks, atau PDF yang bisa dicari
+ - Pembuat QR code (link, WiFi, WhatsApp, bisa pakai logo)
+Foto & Gambar
+ - Hapus / ganti background (transparan, merah, biru, putih, warna lain)
+   + potong otomatis ke pas foto 2x3, 3x4, 4x6 (300 dpi, siap cetak)
+ - Ubah ukuran gambar, ubah format gambar (JPG/PNG/WEBP)
+Kompres (rendah / sedang / tinggi)
+ - PDF, Word/Excel/PowerPoint, Gambar
+
+CATATAN
+ - Semua proses berjalan di komputer Anda sendiri. File tidak dikirim ke internet.
+ - Hapus background: penggunaan pertama mengunduh model AI (~170 MB) satu kali saja.
+   Untuk pas foto, gunakan foto setengah badan menghadap depan agar potongannya pas.
+ - PDF hasil scan akan menjadi Word berisi gambar, bukan teks yang bisa diedit.
+ - PDF ke Excel bekerja paling baik untuk tabel yang bergaris jelas.
+ - PDF ke PowerPoint menjadikan setiap halaman gambar slide (tampilan sama persis, teks
+   halaman disimpan di catatan slide).
+ - Surat massal hasil PDF butuh Microsoft Word atau LibreOffice. Pilih hasil "Word" jika tidak ada.
+ - OCR paling bagus untuk teks cetak yang jelas; tulisan tangan biasanya kurang terbaca.
